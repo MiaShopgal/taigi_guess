@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="5 分鐘內聽台語詞、看羅馬字，從四個華語意思裡選出正確答案。"
+    />
+    <meta name="theme-color" content="#ffffff" />
+    <title>台語高手攏知影｜台灣 Guessr</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="back-link" href="https://taiwanguessr.com/" aria-label="所有遊戲">
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="m10 3-5 5 5 5" />
+        </svg>
+        <span>所有遊戲</span>
+      </a>
+      <h1>台語高手攏知影</h1>
+      <div class="header-actions">
+        <div class="score-pill" aria-live="polite">
+          <span class="timer" id="timer">⏱️ 5:00</span>
+          <span aria-hidden="true">·</span>
+          <span><strong id="score">0</strong> 分</span>
+        </div>
+        <button class="icon-button" id="login-button" type="button" aria-label="登入">
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <circle cx="10" cy="6.5" r="3.5" />
+            <path d="M3 18c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5Z" />
+          </svg>
+        </button>
+        <button class="icon-button help-button" id="help-button" type="button" aria-label="按怎耍">
+          <span aria-hidden="true">?</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="exam-layout">
+      <div class="game-stage">
+        <section class="word-card" aria-label="台語詞彙">
+          <div class="word-art" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <button class="word-audio" id="word-audio" type="button" aria-label="聽台語詞發音">
+            <svg viewBox="0 0 28 28" aria-hidden="true">
+              <path d="M3 11v6h5l7 5V6l-7 5H3Z" />
+              <path d="M19 10a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14" />
+            </svg>
+            <span id="word">ang-bóo</span>
+          </button>
+          <a
+            class="entry-source"
+            id="entry-source"
+            href="https://sutian.moe.edu.tw/zh-hant/siongkuantsuguan/#hid2"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            教育部辭典詞目
+          </a>
+          <div class="word-underline" aria-hidden="true"></div>
+          <p class="audio-note" id="audio-note" aria-live="polite"></p>
+        </section>
+
+        <section class="quiz-panel" aria-labelledby="question-title">
+          <h2 id="question-title">這個詞的意思是？</h2>
+          <div class="choices" id="choices" role="group" aria-label="選擇詞義"></div>
+
+          <section class="hint-section" aria-labelledby="hint-title">
+            <h3 id="hint-title">提示・例句</h3>
+            <div class="example-cover" id="example-cover">
+              猜錯一次再把墊板拿開
+            </div>
+            <div class="example-content" id="example-content" hidden>
+              <p class="example-han" id="example-han"></p>
+              <p class="example-latin" id="example-latin"></p>
+              <button class="example-audio" id="example-audio" type="button" hidden>
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M2 8v4h4l5 4V4L6 8H2Z" />
+                  <path d="M14 7a4 4 0 0 1 0 6" />
+                </svg>
+                聽例句
+              </button>
+            </div>
+          </section>
+          <p class="answer-feedback" id="answer-feedback" role="status" aria-live="polite"></p>
+        </section>
+      </div>
+      <section class="results-view" id="results-view" aria-labelledby="results-title" hidden>
+        <div class="results-heading">
+          <div>
+            <p class="results-kicker">檢定成績</p>
+            <h2 id="results-title"><span id="final-score">0</span> 分</h2>
+          </div>
+          <button class="share-button" id="share-button" type="button">分享</button>
+        </div>
+        <ol class="answer-history" id="answer-history"></ol>
+        <button class="primary-button replay-button" id="restart-button" type="button">閣耍一擺</button>
+      </section>
+      <footer class="source-note">
+        詞目、詞義與例句原文選錄自
+        <a href="https://sutian.moe.edu.tw/zh-hant/siongkuantsuguan/#hid2" target="_blank" rel="noopener noreferrer">
+          教育部《臺灣台語常用詞辭典》
+        </a>
+        · 本頁非教育部官方服務 ·
+        <a href="https://creativecommons.org/licenses/by-nd/3.0/tw/" target="_blank" rel="noopener noreferrer">
+          CC BY-ND 3.0 TW
+        </a>
+      </footer>
+    </main>
+
+    <dialog class="sheet" id="instructions-dialog" aria-labelledby="instructions-title">
+      <form method="dialog" class="sheet-close-row">
+        <button class="close-button" aria-label="關閉">×</button>
+      </form>
+      <h2 id="instructions-title">按怎耍</h2>
+      <div class="rules-list">
+        <div class="rule">
+          <span class="rule-number">1</span>
+          <div><strong>限時 5 分鐘</strong><p>看你臆會著幾 ê 臺灣台語詞</p></div>
+        </div>
+        <div class="rule">
+          <span class="rule-number">2</span>
+          <div><strong>無聽就臆著 100 分</strong><p>聽了就臆著 80<br />第二擺 60 · 第三擺 30</p></div>
+        </div>
+        <div class="rule">
+          <span class="rule-number">3</span>
+          <div><strong>臆毋著有例句</strong><p>下跤會出現例句</p></div>
+        </div>
+        <div class="rule">
+          <span class="rule-number">4</span>
+          <div><strong>袂當換題</strong><p>臆了就換後一題</p></div>
+        </div>
+      </div>
+      <p class="dictionary-credit">
+        詞目、詞義與例句原文選錄自
+        <a href="https://sutian.moe.edu.tw/zh-hant/siongkuantsuguan/#hid2" target="_blank" rel="noopener noreferrer">
+          教育部《臺灣台語常用詞辭典》
+        </a>
+        · 本頁非教育部官方服務 ·
+        <a href="https://creativecommons.org/licenses/by-nd/3.0/tw/" target="_blank" rel="noopener noreferrer">CC BY-ND 3.0 TW</a>
+      </p>
+      <button class="primary-button" id="start-button" type="button">開始檢定</button>
+    </dialog>
+
+    <dialog class="sheet confirm-sheet" id="finish-confirm-dialog" aria-labelledby="finish-confirm-title">
+      <h2 id="finish-confirm-title">還有時間，要提前交卷嗎？</h2>
+      <div class="confirm-actions">
+        <button class="secondary-button" id="keep-playing-button" type="button">接著玩</button>
+        <button class="primary-button" id="confirm-finish-button" type="button">提前交卷</button>
+      </div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
