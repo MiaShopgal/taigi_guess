@@ -42,6 +42,7 @@
     <main class="exam-layout">
       <div class="game-stage">
         <section class="word-card" aria-label="台語詞彙">
+          <p class="edition-stamp" id="edition-stamp"></p>
           <div class="word-art" aria-hidden="true">
             <span></span><span></span><span></span><span></span><span></span>
           </div>
@@ -101,14 +102,27 @@
         <button class="primary-button replay-button" id="restart-button" type="button">閣耍一擺</button>
       </section>
       <footer class="source-note">
-        詞目、詞義與例句原文選錄自
-        <a href="https://sutian.moe.edu.tw/zh-hant/siongkuantsuguan/#hid2" target="_blank" rel="noopener noreferrer">
-          教育部《臺灣台語常用詞辭典》
-        </a>
-        · 本頁非教育部官方服務 ·
-        <a href="https://creativecommons.org/licenses/by-nd/3.0/tw/" target="_blank" rel="noopener noreferrer">
-          CC BY-ND 3.0 TW
-        </a>
+        <span id="sutian-source-note">
+          詞目、詞義與例句原文選錄自
+          <a href="https://sutian.moe.edu.tw/zh-hant/siongkuantsuguan/#hid2" target="_blank" rel="noopener noreferrer">
+            教育部《臺灣台語常用詞辭典》
+          </a>
+          · 本頁非教育部官方服務 ·
+          <a href="https://creativecommons.org/licenses/by-nd/3.0/tw/" target="_blank" rel="noopener noreferrer">
+            CC BY-ND 3.0 TW
+          </a>
+        </span>
+        <span id="official700-source-note" hidden>
+          用字、音讀、華語對應與用例選錄自教育部
+          <a href="https://language.moe.gov.tw/uploads/files/17576672831025.pdf" target="_blank" rel="noopener noreferrer">
+            《臺灣台語推薦用字700字詞》
+          </a>
+          ·
+          <a href="https://creativecommons.org/licenses/by-nc-nd/2.5/tw/" target="_blank" rel="noopener noreferrer">
+            CC BY-NC-ND 2.5 Taiwan
+          </a>
+          · 本頁非教育部官方服務
+        </span>
       </footer>
     </main>
 
@@ -136,13 +150,43 @@
         </div>
       </div>
       <p class="dictionary-credit">
-        詞目、詞義與例句原文選錄自
-        <a href="https://sutian.moe.edu.tw/zh-hant/siongkuantsuguan/#hid2" target="_blank" rel="noopener noreferrer">
-          教育部《臺灣台語常用詞辭典》
-        </a>
-        · 本頁非教育部官方服務 ·
-        <a href="https://creativecommons.org/licenses/by-nd/3.0/tw/" target="_blank" rel="noopener noreferrer">CC BY-ND 3.0 TW</a>
+        <span id="sutian-credit">
+          詞目、詞義與例句原文選錄自
+          <a href="https://sutian.moe.edu.tw/zh-hant/siongkuantsuguan/#hid2" target="_blank" rel="noopener noreferrer">
+            教育部《臺灣台語常用詞辭典》
+          </a>
+          · 本頁非教育部官方服務 ·
+          <a href="https://creativecommons.org/licenses/by-nd/3.0/tw/" target="_blank" rel="noopener noreferrer">CC BY-ND 3.0 TW</a>
+        </span>
+        <span id="official700-credit" hidden>
+          用字、音讀、華語對應與用例選錄自教育部
+          <a href="https://language.moe.gov.tw/uploads/files/17576672831025.pdf" target="_blank" rel="noopener noreferrer">
+            《臺灣台語推薦用字700字詞》
+          </a>
+          ·
+          <a href="https://creativecommons.org/licenses/by-nc-nd/2.5/tw/" target="_blank" rel="noopener noreferrer">
+            CC BY-NC-ND 2.5 Taiwan
+          </a>
+          · 本頁非教育部官方服務
+        </span>
       </p>
+      <fieldset class="edition-select">
+        <legend>選擇題庫版本</legend>
+        <label class="edition-choice">
+          <input type="radio" name="edition" value="sutian" checked />
+          <span>
+            <strong>Sutian 辭典</strong>
+            <small><span id="sutian-question-count"></span> 筆辭典題目，附詞目連結</small>
+          </span>
+        </label>
+        <label class="edition-choice">
+          <input type="radio" name="edition" value="moe-700" />
+          <span>
+            <strong>台語七百字</strong>
+            <small>官方 700 字詞表，每筆連結到 PDF 頁面</small>
+          </span>
+        </label>
+      </fieldset>
       <button class="primary-button" id="start-button" type="button">開始檢定</button>
     </dialog>
 

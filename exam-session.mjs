@@ -18,3 +18,13 @@ export function tickExamClock(secondsLeft) {
   const nextSecondsLeft = Math.max(0, secondsLeft - 1);
   return { secondsLeft: nextSecondsLeft, expired: nextSecondsLeft === 0 };
 }
+
+export function resultDetailsFor(question) {
+  return {
+    headword: question.headword,
+    word: question.word,
+    answer: question.answers[question.correct].text,
+    sourceLabel: question.sourceLabel,
+    sourceUrl: question.sourceUrl,
+  };
+}

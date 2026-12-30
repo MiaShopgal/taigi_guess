@@ -32,11 +32,28 @@ when checked. This is data-pool capacity, not a promise that every run presents
 275 questions: the client shuffles a shard's keys and can extend the run with
 fresh keys from another shard.
 
+On 2026-12-30, fetching the current manifest and all 12 first-party shards
+yielded 3,305 unique question keys and 3,300 distinct Hanji headwords. This
+current pool is broader than the MOE recommended 700-word table; see
+[`taigi-700-words.md`](taigi-700-words.md) for the source comparison.
+
 ## Prototype behavior
 
-The prototype uses a local bank of 300 unique dictionary-backed questions. It
-ends when the five-minute timer expires or the bank is exhausted, whichever
-happens first. It does not wrap around or repeat questions. Unlike the
-reference's multiple remotely loaded shards, the prototype is a single offline
-bank; a run that consumes all 300 entries before five minutes ends at that
-point.
+The prototype now offers two independent offline editions:
+
+- **Sutian** uses all 17,922 ODS entries with definitions and usable Hanji and
+  Tâi-lô from the pinned dictionary snapshot. This is the complete
+  definition-bearing question pool in that snapshot, not the reference site's
+  separate 3,305-key pool.
+- **台語七百字** uses all 700 numbered records from the MOE recommended-word
+  PDF. Seven pairs of records share the same Hanji and Tâi-lô but have different
+  meanings in the source; they remain distinct source entries, not repeated
+  record IDs.
+
+Both editions keep a five-minute timer, shuffle their own source IDs without
+replacement, and end when time expires or the selected bank is exhausted.
+The Sutian bank exhausts after 17,922 questions if the full bank is completed
+before time expires. Every result keeps its edition/source identity and links
+to the corresponding Sutian entry or official PDF page. The 700-word list is a
+separate MOE source, not the source of the reference exam's broader dictionary pool; see
+[`taigi-700-words.md`](taigi-700-words.md).

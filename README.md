@@ -2,20 +2,36 @@
 
 A lightweight recreation of the **台語高手攏知影** exam page from Taiwan Guessr.
 
-Open `index.html` in a browser to try the five-minute vocabulary quiz. It uses a
-curated offline bank of 300 unique entries from the Ministry of Education's
-Taiwan Taigi dictionary, with source links on each question and in the results.
-Questions are shuffled without replacement; the quiz ends when its five-minute
-timer expires or the 300-question bank is exhausted, whichever comes first.
-The dictionary text is attributed under CC BY-ND 3.0 TW; see
+Open `index.html` in a browser to try the five-minute vocabulary quiz. Before
+each round, choose between two offline editions: **Sutian**, with all 17,922
+dictionary entries that have a definition in the bundled MOE snapshot, or
+**台語七百字**, with all 700 numbered rows from the Ministry of Education's
+recommended-word PDF. Sutian includes 15,558 primary entries, 2,363 appendix
+entries, and one separately classified character; 10,795 entries have an
+example. Both editions shuffle without replacement and end when the timer
+expires or their bank is exhausted. Each results row shows Hanji, Tâi-lô, its
+source identity, and a source link.
+
+The Sutian dictionary text is attributed under CC BY-ND 3.0 TW; see
 [`docs/research/taigi-dictionary-source.md`](docs/research/taigi-dictionary-source.md)
-for the source and license findings, and
+for source and license details, including the user authorization for this
+project's complete definition-bearing question bank. The separate 700-word
+list's PDF is marked
+CC BY-NC-ND 2.5 Taiwan; this quiz adaptation was separately authorized, and
+the app links to the official PDF. See
+[`docs/research/taigi-700-words.md`](docs/research/taigi-700-words.md) for
+extraction notes, source comparisons, and license details, and
 [`docs/research/exam-question-count.md`](docs/research/exam-question-count.md)
-for the reference's timer and question cap.
+for the reference's timer, pool size, and question cap.
 
 The page does not connect to a live dictionary API, account system, or recorded
 audio. Speech playback uses the browser's built-in speech synthesis when
 available.
+
+The Sutian question data was generated from the mirror's pinned
+[`kautian.ods`](https://github.com/taigikeyboard/kautian-mirror/blob/69fe36a36d08cc0e92152440abe59098c00ac0e6/extension/kautian.ods)
+snapshot. Rebuild it with
+`python3 scripts/build-sutian-question-bank.py /path/to/kautian.ods`.
 
 ## Run locally
 

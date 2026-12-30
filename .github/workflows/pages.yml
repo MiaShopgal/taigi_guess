@@ -36,7 +36,7 @@ jobs:
       - name: Assemble static site
         run: |
           mkdir -p _site
-          cp index.html app.js styles.css exam-session.mjs question-bank.mjs _site/
+          cp index.html app.js styles.css exam-session.mjs question-bank.mjs question-bank-sutian-data.mjs _site/
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

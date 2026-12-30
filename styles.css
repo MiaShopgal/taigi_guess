@@ -163,6 +163,14 @@ button {
   padding: 28px 12px;
 }
 
+.edition-stamp {
+  margin: 0 0 14px;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 650;
+  text-align: center;
+}
+
 .word-art {
   width: min(296px, 68%);
   aspect-ratio: 1.95;
@@ -385,6 +393,10 @@ button {
   font-size: 12px;
 }
 
+.source-note p {
+  margin: 0;
+}
+
 .source-note a,
 .dictionary-credit a {
   color: inherit;
@@ -476,6 +488,52 @@ button {
   line-height: 1.6;
 }
 
+.edition-select {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 18px;
+  padding: 0;
+  border: 0;
+}
+
+.edition-select legend {
+  margin-bottom: 8px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.edition-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 12px;
+  border: 1px solid #dfe7df;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.edition-choice:has(input:checked) {
+  border-color: var(--green);
+  background: #f5faf6;
+}
+
+.edition-choice input {
+  margin: 3px 0 0;
+  accent-color: var(--green);
+}
+
+.edition-choice strong,
+.edition-choice small {
+  display: block;
+}
+
+.edition-choice small {
+  margin-top: 3px;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
 .results-view {
   width: min(100%, 820px);
   margin: 24px auto auto;
@@ -533,10 +591,23 @@ button {
   min-width: 0;
 }
 
+.answer-hanji {
+  display: block;
+  font-size: 18px;
+}
+
+.answer-source {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
 .answer-info > a {
   display: block;
   color: inherit;
-  font-size: 18px;
+  color: var(--text-muted);
+  font-size: 14px;
   text-decoration: none;
 }
 
@@ -770,6 +841,7 @@ button {
     padding: 12px 0;
   }
 
+  .answer-hanji,
   .answer-info > a,
   .answer-points {
     font-size: 16px;

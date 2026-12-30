@@ -1,14 +1,43 @@
-import { questions } from "./question-bank.mjs";
+import { dictionarySource, questions } from "./question-bank.mjs";
+import { official700Questions, official700Source } from "./question-bank-700.mjs";
 import {
   createQuestionOrder,
   EXAM_DURATION_SECONDS,
   nextQuestionIndex,
+  resultDetailsFor,
   tickExamClock,
 } from "./exam-session.mjs";
 
+const sutianQuestions = questions.map((question) => ({
+  ...question,
+  editionId: "sutian",
+  sourceName: dictionarySource.name,
+  sourceLabel: dictionarySource.name,
+  sourceLinkLabel: "查看 Sutian 辭典詞目",
+}));
+const moe700Questions = official700Questions.map((question) => ({
+  ...question,
+  sourceLinkLabel: `查看700字詞表第 ${question.sourceNumber} 筆`,
+}));
+const editions = {
+  sutian: {
+    id: "sutian",
+    label: "Sutian 辭典版",
+    sourceName: dictionarySource.name,
+    questions: sutianQuestions,
+  },
+  "moe-700": {
+    id: "moe-700",
+    label: "台語七百字版",
+    sourceName: official700Source.name,
+    questions: moe700Questions,
+  },
+};
+
 const state = {
   questionIndex: 0,
-  questionOrder: createQuestionOrder(questions),
+  selectedEditionId: "sutian",
+  questionOrder: createQuestionOrder(sutianQuestions),
   score: 0,
   secondsLeft: EXAM_DURATION_SECONDS,
   wrongGuesses: 0,
@@ -40,6 +69,11 @@ const elements = {
   finishConfirm: document.querySelector("#finish-confirm-dialog"),
   resultsView: document.querySelector("#results-view"),
   gameStage: document.querySelector(".game-stage"),
+  editionStamp: document.querySelector("#edition-stamp"),
+  sutianCredit: document.querySelector("#sutian-credit"),
+  official700Credit: document.querySelector("#official700-credit"),
+  sutianSourceNote: document.querySelector("#sutian-source-note"),
+  official700SourceNote: document.querySelector("#official700-source-note"),
   sourceNote: document.querySelector(".source-note"),
   answerHistory: document.querySelector("#answer-history"),
   finalScore: document.querySelector("#final-score"),
@@ -49,6 +83,39 @@ const elements = {
 
 function currentQuestion() {
   return state.questionOrder[state.questionIndex];
+}
+
+function currentEdition() {
+  return editions[state.selectedEditionId];
+}
+
+function updateEditionChrome() {
+  const edition = currentEdition();
+  const isSutian = edition.id === "sutian";
+  elements.editionStamp.textContent = `題庫：${edition.label}`;
+  elements.sutianCredit.hidden = !isSutian;
+  elements.official700Credit.hidden = isSutian;
+  elements.sutianSourceNote.hidden = !isSutian;
+  elements.official700SourceNote.hidden = isSutian;
+  document.querySelector("#sutian-question-count").textContent = String(sutianQuestions.length);
+  document.querySelectorAll('input[name="edition"]').forEach((radio) => {
+    radio.checked = radio.value === edition.id;
+    radio.disabled = state.running;
+  });
+}
+
+function selectEdition(editionId) {
+  if (state.running) return;
+  const edition = editions[editionId];
+  if (!edition) throw new RangeError(`Unknown exam edition: ${editionId}`);
+  state.selectedEditionId = edition.id;
+  state.questionIndex = 0;
+  state.questionOrder = createQuestionOrder(edition.questions);
+  state.wrongGuesses = 0;
+  state.heardWord = false;
+  state.attemptRecorded = false;
+  updateEditionChrome();
+  renderQuestion();
 }
 
 function advanceQuestion() {
@@ -68,14 +135,13 @@ function renderQuestion() {
   state.attemptRecorded = false;
   elements.word.textContent = question.word;
   elements.entrySource.href = question.sourceUrl;
-  elements.entrySource.setAttribute(
-    "aria-label",
-    `在教育部《臺灣台語常用詞辭典》查看「${question.headword}」`,
-  );
+  elements.entrySource.textContent = question.sourceLinkLabel;
+  elements.entrySource.setAttribute("aria-label", `${question.sourceLabel}；${question.headword}`);
   elements.choices.replaceChildren();
   elements.exampleCover.hidden = false;
   elements.exampleContent.hidden = true;
   elements.exampleAudio.hidden = true;
+  elements.exampleLatin.hidden = true;
   elements.answerFeedback.textContent = "";
   elements.audioNote.textContent = "";
 
@@ -109,9 +175,10 @@ function revealExample() {
   const question = currentQuestion();
   elements.exampleCover.hidden = true;
   elements.exampleContent.hidden = false;
-  elements.exampleHan.textContent = question.exampleHan;
+  elements.exampleHan.textContent = question.exampleHan || "這條目無提供用例。";
   elements.exampleLatin.textContent = question.exampleLatin;
-  elements.exampleAudio.hidden = false;
+  elements.exampleLatin.hidden = !question.exampleLatin;
+  elements.exampleAudio.hidden = !question.exampleLatin;
 }
 
 function submitAnswer(selectedIndex, selectedButton) {
@@ -196,6 +263,7 @@ function startExam() {
   elements.instructions.close();
   if (state.running) return;
   state.running = true;
+  updateEditionChrome();
   document.querySelector("#start-button").textContent = "提前交卷";
   state.timerId = window.setInterval(updateTimer, 1000);
 }
@@ -208,30 +276,37 @@ function finishExam(reason = "manual") {
   window.speechSynthesis?.cancel();
   elements.instructions.close();
   elements.finishConfirm.close();
+  updateEditionChrome();
   if (!state.attemptRecorded) recordAnswer(currentQuestion(), null);
   elements.finalScore.textContent = String(state.score);
   const finishLabels = { time: "時間到", bank: "題庫用罄", manual: "提前交卷" };
-  elements.resultsKicker.textContent = `${finishLabels[reason]}・檢定成績`;
+  elements.resultsKicker.textContent = `${currentEdition().label}・${finishLabels[reason]}・檢定成績`;
   document.querySelector("#start-button").textContent = "閣耍一擺";
   elements.answerHistory.replaceChildren();
   state.answerHistory.forEach(({ question, points }) => {
     const item = document.createElement("li");
     const info = document.createElement("div");
+    const source = document.createElement("small");
+    const hanji = document.createElement("strong");
     const word = document.createElement("a");
     const definition = document.createElement("p");
     const score = document.createElement("span");
-    const correctAnswer = question.answers[question.correct].text;
+    const details = resultDetailsFor(question);
 
     item.className = "answer-row";
     info.className = "answer-info";
-    word.href = question.sourceUrl;
+    source.className = "answer-source";
+    source.textContent = details.sourceLabel;
+    hanji.className = "answer-hanji";
+    hanji.textContent = details.headword;
+    word.href = details.sourceUrl;
     word.target = "_blank";
     word.rel = "noopener noreferrer";
-    word.textContent = question.word;
-    definition.textContent = correctAnswer;
+    word.textContent = details.word;
+    definition.textContent = details.answer;
     score.className = "answer-points";
     score.textContent = points === null ? "（交卷，這題還沒答，不計分）—" : `${points}`;
-    info.append(word, definition);
+    info.append(source, hanji, word, definition);
     item.append(info, score);
     elements.answerHistory.append(item);
   });
@@ -246,7 +321,6 @@ function restartExam() {
   elements.gameStage.hidden = false;
   elements.sourceNote.hidden = false;
   state.questionIndex = 0;
-  state.questionOrder = createQuestionOrder(questions);
   state.score = 0;
   state.secondsLeft = EXAM_DURATION_SECONDS;
   state.wrongGuesses = 0;
@@ -255,18 +329,20 @@ function restartExam() {
   state.attemptRecorded = false;
   state.answerHistory = [];
   state.running = false;
+  state.questionOrder = createQuestionOrder(currentEdition().questions);
   elements.score.textContent = "0";
   elements.timer.textContent = formatTime(state.secondsLeft);
   elements.scorePill.hidden = false;
   document.querySelector("#start-button").textContent = "開始檢定";
+  updateEditionChrome();
   renderQuestion();
-  startExam();
+  elements.instructions.showModal();
 }
 
 async function shareResult() {
   const data = {
     title: "台語高手攏知影",
-    text: `我佇「台語高手攏知影」得著 ${state.score} 分！`,
+    text: `我佇「台語高手攏知影」${currentEdition().label}得著 ${state.score} 分！`,
     url: window.location.href,
   };
   if (navigator.share) {
@@ -309,8 +385,13 @@ document.querySelector("#start-button").addEventListener("click", () => {
 document.querySelector("#restart-button").addEventListener("click", restartExam);
 document.querySelector("#share-button").addEventListener("click", shareResult);
 document.querySelector("#keep-playing-button").addEventListener("click", () => elements.finishConfirm.close());
-document.querySelector("#confirm-finish-button").addEventListener("click", finishExam);
+document.querySelector("#confirm-finish-button").addEventListener("click", () => finishExam("manual"));
 document.querySelector("#help-button").addEventListener("click", () => elements.instructions.showModal());
+document.querySelectorAll('input[name="edition"]').forEach((radio) => {
+  radio.addEventListener("change", () => {
+    if (radio.checked) selectEdition(radio.value);
+  });
+});
 document.querySelector("#word-audio").addEventListener("click", listenToWord);
 document.querySelector("#example-audio").addEventListener("click", listenToExample);
 document.querySelector("#login-button").addEventListener("click", () => {
@@ -323,5 +404,6 @@ document.querySelector("#finish-confirm-dialog").addEventListener("click", (even
   if (event.target === elements.finishConfirm) elements.finishConfirm.close();
 });
 
+updateEditionChrome();
 renderQuestion();
 elements.instructions.showModal();

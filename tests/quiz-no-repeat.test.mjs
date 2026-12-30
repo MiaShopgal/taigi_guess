@@ -8,30 +8,29 @@ const contentKey = (question) =>
     .map(normalize)
     .join("|");
 
-test("the dictionary-backed bank is expanded, unique, and source-linked", () => {
-  assert.ok(questions.length >= 300, "the bank should match the reference's maximum run size");
+test("the full Sutian bank is unique and source-linked", () => {
+  assert.equal(questions.length, dictionarySource.counts.questionEntries);
   assert.equal(dictionarySource.name, "教育部《臺灣台語常用詞辭典》");
   assert.equal(dictionarySource.license, "CC BY-ND 3.0 TW");
 
-  const words = questions.map((question) => normalize(question.word));
-  const headwords = questions.map((question) => normalize(question.headword));
   const sourceIds = questions.map((question) => question.sourceId);
   const keys = questions.map(contentKey);
   const entriesById = new Map(questions.map((question) => [question.sourceId, question]));
 
-  assert.equal(new Set(words).size, words.length, "the same word must not be listed twice");
-  assert.equal(new Set(headwords).size, headwords.length, "the same headword must not be listed twice");
   assert.equal(new Set(sourceIds).size, sourceIds.length, "the same dictionary entry must not be listed twice");
-  assert.equal(new Set(keys).size, keys.length);
+  assert.equal(new Set(keys).size, keys.length, "the same question content must not be listed twice");
 
   for (const question of questions) {
     assert.equal(
       question.sourceUrl,
       `https://sutian.moe.edu.tw/zh-hant/su/${question.sourceId}/`,
     );
-    assert.ok(question.exampleHan && question.exampleLatin);
+    assert.equal(Boolean(question.exampleHan), Boolean(question.exampleLatin));
+    assert.ok(question.headword, `${question.word} must include MOE Hanji for result history`);
+    assert.ok(question.definition);
     assert.equal(question.answers.length, 4);
     assert.equal(question.answers[question.correct].sourceId, question.sourceId);
+    assert.equal(question.answers[question.correct].headword, question.headword);
     assert.equal(question.answers[question.correct].text, question.definition);
     assert.equal(
       new Set(question.answers.map((answer) => normalize(answer.text))).size,
@@ -53,5 +52,7 @@ test("a quiz never repeats a question within the same run", () => {
   const firstQuestion = questionForRound(0);
   const afterBank = questionForRound(questions.length);
 
+  assert.equal(questions.length, 17_922);
+  assert.equal(firstQuestion, questions[0]);
   assert.equal(afterBank, undefined, `round ${questions.length + 1} reuses ${firstQuestion.word}`);
 });
