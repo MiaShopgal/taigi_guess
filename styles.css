@@ -43,30 +43,6 @@ button {
   border-bottom: 3px solid transparent;
 }
 
-.back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  flex: 0 0 auto;
-  text-decoration: none;
-  font-size: 16px;
-  transition: opacity 150ms ease;
-}
-
-.back-link:hover {
-  opacity: 0.72;
-}
-
-.back-link svg {
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 2;
-}
-
 .site-header h1 {
   min-width: 0;
   flex: 1;
@@ -210,6 +186,10 @@ button {
   font-weight: 700;
   line-height: 1.15;
   overflow-wrap: anywhere;
+}
+
+.word-audio[hidden] {
+  display: none;
 }
 
 .word-audio svg {
@@ -356,27 +336,27 @@ button {
   line-height: 1.6;
 }
 
-.example-audio {
+.example-audio-link {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
   margin-top: 10px;
   padding: 5px 10px;
   border: 1px solid var(--green-light);
   border-radius: 20px;
   background: #f6faf6;
   color: var(--green-dark);
-  cursor: pointer;
   font-size: 14px;
+  text-decoration: none;
 }
 
-.example-audio svg {
-  width: 18px;
-  height: 18px;
-  fill: currentColor;
-  stroke: currentColor;
-  stroke-linejoin: round;
-  stroke-width: 1.7;
+.example-audio-link[hidden] {
+  display: none;
+}
+
+.example-audio-note {
+  margin: 10px 0 0;
+  color: var(--text-muted);
+  font-size: 13px;
 }
 
 .answer-feedback {
@@ -702,15 +682,6 @@ button {
     height: 56px;
     gap: 14px;
     padding-inline: 14px;
-  }
-
-  .back-link {
-    width: 26px;
-    justify-content: center;
-  }
-
-  .back-link span {
-    display: none;
   }
 
   .site-header h1 {

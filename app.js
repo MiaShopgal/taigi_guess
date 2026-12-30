@@ -38,6 +38,7 @@ const state = {
   questionIndex: 0,
   selectedEditionId: "sutian",
   questionOrder: createQuestionOrder(sutianQuestions),
+  currentAudio: null,
   score: 0,
   secondsLeft: EXAM_DURATION_SECONDS,
   wrongGuesses: 0,
@@ -63,7 +64,8 @@ const elements = {
   exampleContent: document.querySelector("#example-content"),
   exampleHan: document.querySelector("#example-han"),
   exampleLatin: document.querySelector("#example-latin"),
-  exampleAudio: document.querySelector("#example-audio"),
+  exampleAudioLink: document.querySelector("#example-audio-link"),
+  exampleAudioNote: document.querySelector("#example-audio-note"),
   answerFeedback: document.querySelector("#answer-feedback"),
   instructions: document.querySelector("#instructions-dialog"),
   finishConfirm: document.querySelector("#finish-confirm-dialog"),
@@ -129,21 +131,24 @@ function advanceQuestion() {
 }
 
 function renderQuestion() {
+  stopCurrentAudio();
   const question = currentQuestion();
   state.wrongGuesses = 0;
   state.heardWord = false;
   state.attemptRecorded = false;
   elements.word.textContent = question.word;
+  elements.wordAudio.hidden = !question.wordAudioUrl;
+  elements.audioNote.textContent = question.wordAudioUrl ? "" : "此詞目無可驗證的原音檔。";
   elements.entrySource.href = question.sourceUrl;
   elements.entrySource.textContent = question.sourceLinkLabel;
   elements.entrySource.setAttribute("aria-label", `${question.sourceLabel}；${question.headword}`);
   elements.choices.replaceChildren();
   elements.exampleCover.hidden = false;
   elements.exampleContent.hidden = true;
-  elements.exampleAudio.hidden = true;
+  elements.exampleAudioLink.hidden = true;
+  elements.exampleAudioNote.hidden = true;
   elements.exampleLatin.hidden = true;
   elements.answerFeedback.textContent = "";
-  elements.audioNote.textContent = "";
 
   question.answers.forEach((answer, index) => {
     const button = document.createElement("button");
@@ -178,7 +183,16 @@ function revealExample() {
   elements.exampleHan.textContent = question.exampleHan || "這條目無提供用例。";
   elements.exampleLatin.textContent = question.exampleLatin;
   elements.exampleLatin.hidden = !question.exampleLatin;
-  elements.exampleAudio.hidden = !question.exampleLatin;
+  elements.exampleAudioLink.hidden = !question.exampleAudioPageUrl;
+  if (question.exampleAudioPageUrl) {
+    elements.exampleAudioLink.href = question.exampleAudioPageUrl;
+    elements.exampleAudioNote.hidden = true;
+  } else {
+    elements.exampleAudioNote.textContent = question.exampleHan
+      ? "此例句無法可靠配對到教育部辭典原音。"
+      : "此條目無提供例句。";
+    elements.exampleAudioNote.hidden = false;
+  }
 }
 
 function submitAnswer(selectedIndex, selectedButton) {
@@ -221,29 +235,37 @@ function submitAnswer(selectedIndex, selectedButton) {
   }, 1250);
 }
 
-function playSpeech(text, language) {
-  if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
-    showToast("這個瀏覽器無法播放語音。");
-    return false;
-  }
+function stopCurrentAudio() {
+  if (!state.currentAudio) return;
+  state.currentAudio.pause();
+  state.currentAudio = null;
+}
 
-  window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = language;
-  window.speechSynthesis.speak(utterance);
-  return true;
+function playRecording(url, onStarted) {
+  stopCurrentAudio();
+  const audio = new Audio(url);
+  state.currentAudio = audio;
+  const handleFailure = () => {
+    if (state.currentAudio !== audio) return;
+    state.currentAudio = null;
+    showToast("音檔無法播放，請查看辭典詞目。");
+  };
+  audio.addEventListener("error", handleFailure, { once: true });
+  audio.addEventListener("ended", () => {
+    if (state.currentAudio === audio) state.currentAudio = null;
+  }, { once: true });
+  void audio.play().then(() => {
+    if (state.currentAudio === audio) onStarted();
+  }).catch(handleFailure);
 }
 
 function listenToWord() {
   const question = currentQuestion();
-  if (playSpeech(question.word, "zh-TW")) {
+  if (!question.wordAudioUrl) return;
+  playRecording(question.wordAudioUrl, () => {
     state.heardWord = true;
-    elements.audioNote.textContent = "已聽發音";
-  }
-}
-
-function listenToExample() {
-  playSpeech(`${currentQuestion().exampleHan} ${currentQuestion().exampleLatin}`, "zh-TW");
+    elements.audioNote.textContent = "已聽原音發音";
+  });
 }
 
 function formatTime(seconds) {
@@ -273,7 +295,7 @@ function finishExam(reason = "manual") {
   state.running = false;
   state.finished = true;
   window.clearInterval(state.timerId);
-  window.speechSynthesis?.cancel();
+  stopCurrentAudio();
   elements.instructions.close();
   elements.finishConfirm.close();
   updateEditionChrome();
@@ -393,7 +415,6 @@ document.querySelectorAll('input[name="edition"]').forEach((radio) => {
   });
 });
 document.querySelector("#word-audio").addEventListener("click", listenToWord);
-document.querySelector("#example-audio").addEventListener("click", listenToExample);
 document.querySelector("#login-button").addEventListener("click", () => {
   showToast("登入功能會連接原站帳號；此示範頁未接後端。");
 });

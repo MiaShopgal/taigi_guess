@@ -1,4 +1,8 @@
 import { official700Rows } from "./question-bank-700-data.mjs";
+import {
+  exactExampleAudioPageUrlFor,
+  wordAudioUrlFor,
+} from "./question-bank.mjs";
 
 export const official700Source = {
   id: "moe-700",
@@ -63,10 +67,12 @@ export const official700Questions = official700Rows.map((row, index) => {
     sourcePage: row.page,
     headword: row.hanji,
     word: row.tailo,
+    wordAudioUrl: wordAudioUrlFor(row.hanji, row.tailo),
     definition: row.mandarin,
     answers,
     correct,
     exampleHan: row.example,
     exampleLatin: "",
+    exampleAudioPageUrl: exactExampleAudioPageUrlFor(row.hanji, row.tailo, row.example),
   };
 });

@@ -39,6 +39,8 @@ test("the Sutian edition covers every definition-bearing entry in the bundled sn
     appendixEntries: 2_363,
     singleCharacterEntries: 1,
     entriesWithExamples: 10_795,
+    entriesWithWordAudio: 16_746,
+    entriesWithExampleAudio: 10_795,
   });
   assert.equal(
     new Set(sutianQuestions.map((question) => question.sourceId)).size,

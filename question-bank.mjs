@@ -19,18 +19,60 @@ export const dictionarySource = Object.freeze({
     appendixEntries: 2363,
     singleCharacterEntries: 1,
     entriesWithExamples: 10795,
+    entriesWithWordAudio: 16746,
+    entriesWithExampleAudio: 10795,
   }),
 });
 
-const entries = sutianRecords.map(([sourceId, headword, word, definition, exampleHan, exampleLatin]) => ({
-  sourceId,
-  sourceUrl: sourceUrlFor(sourceId),
-  headword,
-  word,
-  definition,
-  exampleHan,
-  exampleLatin,
-}));
+const entries = sutianRecords.map(
+  ([
+    sourceId,
+    headword,
+    word,
+    definition,
+    exampleHan,
+    exampleLatin,
+    wordAudioFile,
+    exampleAudioFile,
+  ]) => ({
+    sourceId,
+    sourceUrl: sourceUrlFor(sourceId),
+    headword,
+    word,
+    definition,
+    exampleHan,
+    exampleLatin,
+    wordAudioUrl: wordAudioFile
+      ? `https://taigikeyboard.tw/kautian-mirror/audio/${Math.floor(Number(sourceId) / 1000)}/${sourceId}.mp3`
+      : null,
+    exampleAudioPageUrl: exampleAudioFile ? sourceUrlFor(sourceId) : null,
+  }),
+);
+
+const entriesByReading = new Map();
+for (const entry of entries) {
+  const key = `${normalize(entry.headword)}|${normalize(entry.word)}`;
+  const matches = entriesByReading.get(key) ?? [];
+  matches.push(entry);
+  entriesByReading.set(key, matches);
+}
+
+function exactEntryFor(headword, word) {
+  const matches = entriesByReading.get(`${normalize(headword)}|${normalize(word)}`);
+  return matches?.length === 1 ? matches[0] : null;
+}
+
+export function wordAudioUrlFor(headword, word) {
+  return exactEntryFor(headword, word)?.wordAudioUrl ?? null;
+}
+
+export function exactExampleAudioPageUrlFor(headword, word, exampleHan) {
+  const entry = exactEntryFor(headword, word);
+  if (!entry?.exampleAudioPageUrl || normalize(entry.exampleHan) !== normalize(exampleHan)) {
+    return null;
+  }
+  return entry.exampleAudioPageUrl;
+}
 
 function answersFor(targetIndex) {
   const target = entries[targetIndex];

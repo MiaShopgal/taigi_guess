@@ -82,7 +82,8 @@ def extract_records(source_path):
     examples_by_sense = defaultdict(list)
     for row in examples[1:]:
         if len(row) >= 5 and row[0] and row[1] and row[3] and row[4]:
-            examples_by_sense[(row[0], row[1])].append((row[3], row[4]))
+            audio_file = row[6] if len(row) > 6 else ""
+            examples_by_sense[(row[0], row[1])].append((row[3], row[4], audio_file))
 
     records = []
     entry_types = Counter()
@@ -109,8 +110,20 @@ def extract_records(source_path):
             ),
             senses_for_entry[0],
         )
-        example = examples_by_sense.get((source_id, selected_sense[0]), [("", "")])[0]
-        records.append([source_id, headword, word, selected_sense[1], *example])
+        example = examples_by_sense.get((source_id, selected_sense[0]), [("", "", "")])[0]
+        word_audio_file = row[5] if len(row) > 5 else ""
+        records.append(
+            [
+                source_id,
+                headword,
+                word,
+                selected_sense[1],
+                example[0],
+                example[1],
+                word_audio_file,
+                example[2],
+            ]
+        )
 
     if not records:
         raise ValueError("No definition-bearing Sutian entries were found")
@@ -123,6 +136,8 @@ def extract_records(source_path):
         "appendix_entries": entry_types["附錄"],
         "single_character_entries": entry_types["單字不成詞者"],
         "entries_with_examples": sum(bool(record[4] and record[5]) for record in records),
+        "entries_with_word_audio": sum(bool(record[6]) for record in records),
+        "entries_with_example_audio": sum(bool(record[7]) for record in records),
     }
 
 

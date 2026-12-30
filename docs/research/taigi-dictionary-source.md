@@ -67,7 +67,10 @@ questions.
 
 The Sutian edition includes every definition-bearing ODS entry as one unique
 question target. Four distinct answer meanings are assembled from other
-source-backed entries. The 700-word edition remains separate. The audio
-archives are not bundled; speech playback remains browser-generated. The
-static question data works offline after the page is loaded and does not depend
-on a live dictionary API.
+source-backed entries. The 700-word edition remains separate. The static
+question data works offline after the page is loaded and does not depend on a
+live dictionary API. Verified headword recordings use the mirror's native
+audio paths when source metadata exists. Sutian example links open the
+official entry page; the 700 edition links only when its word and example
+match a recorded Sutian entry. Audio requires an internet connection. See
+[`taigi-audio-source.md`](taigi-audio-source.md) for the mapping evidence.

@@ -24,14 +24,19 @@ extraction notes, source comparisons, and license details, and
 [`docs/research/exam-question-count.md`](docs/research/exam-question-count.md)
 for the reference's timer, pool size, and question cap.
 
-The page does not connect to a live dictionary API, account system, or recorded
-audio. Speech playback uses the browser's built-in speech synthesis when
-available.
+Question, answer, and example text are bundled locally. Verified headword
+recordings are streamed from the Sutian mirror when available; the Sutian
+edition links to the official entry page for its native example recordings.
+The 700-word edition links to an official Sutian example page only when both
+the word and sentence match uniquely. Audio requires an internet connection,
+and no browser speech synthesis is used.
 
 The Sutian question data was generated from the mirror's pinned
 [`kautian.ods`](https://github.com/taigikeyboard/kautian-mirror/blob/69fe36a36d08cc0e92152440abe59098c00ac0e6/extension/kautian.ods)
 snapshot. Rebuild it with
 `python3 scripts/build-sutian-question-bank.py /path/to/kautian.ods`.
+See [`docs/research/taigi-audio-source.md`](docs/research/taigi-audio-source.md)
+for the verified native audio mappings and unavailable-audio behavior.
 
 ## Run locally
 
